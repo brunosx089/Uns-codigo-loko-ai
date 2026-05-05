@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS.dev — Guia Completo de JavaScript Frontend</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a38;
+    --accent: #f0c040;
+    --accent2: #40e0f0;
+    --accent3: #f040a0;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --code-bg: #0d0d15;
+    --green: #40f090;
+    --orange: #f08040;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+  }
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--text); }
+  .nav-links {
+    display: flex; gap: 0.2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 0.4rem 0.8rem; border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface2); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 6rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+  }
+  .hero-glow {
+    position: absolute; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(240,192,64,0.08) 0%, transparent 70%);
+    border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)} }
+
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase;
+    border: 1px solid rgba(240,192,64,0.3); padding: 0.4rem 1rem; border-radius: 100px;
+    margin-bottom: 2rem; position: relative; z-index: 1;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.03em; position: relative; z-index: 1;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic; color: var(--accent);
+  }
+  .hero p {
+    font-size: 1.1rem; color: var(--muted); max-width: 520px;
+    line-height: 1.6; margin: 1.5rem auto 2.5rem;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    font-weight: 700; font-size: 0.9rem; letter-spacing: 0.02em;
+    padding: 0.8rem 2rem; border-radius: 6px; border: none;
+    cursor: pointer; text-decoration: none; transition: all 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(240,192,64,0.3); }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    font-weight: 600; font-size: 0.9rem;
+    padding: 0.8rem 2rem; border-radius: 6px;
+    border: 1px solid var(--border); cursor: pointer;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* STATS BAR */
+  .stats {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
+  }
+  .stat {
+    padding: 1.5rem 3rem; text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.8rem; font-weight: 700; color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.75rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem;
+  }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    max-width: 1400px; margin: 0 auto;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: sticky; top: 60px; height: calc(100vh - 60px);
+    overflow-y: auto; padding: 2rem 1rem;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .sidebar-title {
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted); padding: 0 0.75rem; margin-bottom: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .sidebar-title:first-child { margin-top: 0; }
+  .sidebar-link {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.5rem 0.75rem; border-radius: 6px;
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; font-weight: 500;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .sidebar-link:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-link.active { color: var(--accent); background: rgba(240,192,64,0.08); }
+  .sidebar-link .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--border); flex-shrink: 0;
+  }
+  .sidebar-link.active .dot { background: var(--accent); }
+
+  /* CONTENT */
+  .content { padding: 3rem 3rem 6rem; max-width: 900px; }
+
+  /* SECTION */
+  .section { margin-bottom: 5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 40px; height: 40px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em;
+  }
+  .section-subtitle {
+    font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem;
+  }
+
+  /* TOPIC CARD */
+  .topic { margin-bottom: 3rem; }
+  .topic-name {
+    font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .topic-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; padding: 0.2rem 0.6rem; border-radius: 100px;
+    font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .badge-basic { background: rgba(64,240,144,0.12); color: var(--green); border: 1px solid rgba(64,240,144,0.2); }
+  .badge-inter { background: rgba(64,224,240,0.12); color: var(--accent2); border: 1px solid rgba(64,224,240,0.2); }
+  .badge-adv { background: rgba(240,64,160,0.12); color: var(--accent3); border: 1px solid rgba(240,64,160,0.2); }
+
+  .topic-desc {
+    color: var(--muted); font-size: 0.92rem; line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    margin: 1rem 0;
+  }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.7rem 1rem;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .code-dot:nth-child(1) { background: #ff5f57; }
+  .code-dot:nth-child(2) { background: #febc2e; }
+  .code-dot:nth-child(3) { background: #28c840; }
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--muted); letter-spacing: 0.05em;
+  }
+  .copy-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.7rem; padding: 0.25rem 0.7rem;
+    border-radius: 4px; cursor: pointer; font-family: 'JetBrains Mono', monospace;
+    transition: all 0.15s; letter-spacing: 0.05em;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+  pre {
+    padding: 1.5rem; overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.83rem; line-height: 1.7;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .op { color: var(--accent2); }
+  .cls { color: var(--accent); }
+  .prp { color: #f07178; }
+
+  /* OUTPUT BLOCK */
+  .output-block {
+    background: rgba(64,240,144,0.04);
+    border: 1px solid rgba(64,240,144,0.15);
+    border-radius: 8px; padding: 1rem 1.2rem;
+    margin-top: -0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; line-height: 1.6;
+    color: var(--green);
+  }
+  .output-label {
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 0.4rem;
+  }
+
+  /* INFO BOX */
+  .info-box {
+    border-left: 3px solid var(--accent2);
+    background: rgba(64,224,240,0.05);
+    padding: 1rem 1.2rem; border-radius: 0 8px 8px 0;
+    margin: 1rem 0; font-size: 0.88rem; line-height: 1.6;
+    color: var(--text);
+  }
+  .warn-box {
+    border-left: 3px solid var(--orange);
+    background: rgba(240,128,64,0.05);
+    padding: 1rem 1.2rem; border-radius: 0 8px 8px 0;
+    margin: 1rem 0; font-size: 0.88rem; line-height: 1.6;
+  }
+  .tip-box {
+    border-left: 3px solid var(--green);
+    background: rgba(64,240,144,0.05);
+    padding: 1rem 1.2rem; border-radius: 0 8px 8px 0;
+    margin: 1rem 0; font-size: 0.88rem; line-height: 1.6;
+  }
+  .box-icon { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+
+  /* COMPARISON TABLE */
+  .compare-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.85rem; margin: 1rem 0;
+  }
+  .compare-table th {
+    background: var(--surface2); color: var(--muted);
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 0.75rem 1rem; text-align: left;
+    border: 1px solid var(--border);
+  }
+  .compare-table td {
+    padding: 0.7rem 1rem; border: 1px solid var(--border);
+    vertical-align: top; line-height: 1.5;
+  }
+  .compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .compare-table code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; color: var(--accent2);
+    background: var(--code-bg); padding: 0.1rem 0.4rem; border-radius: 3px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+
+  /* BACK TO TOP */
+  .back-top {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); width: 40px; height: 40px;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.1rem; text-decoration: none;
+    transition: all 0.2s; z-index: 50;
+  }
+  .back-top:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed; top: 60px; left: 0; right: 0; height: 2px;
+    background: var(--border); z-index: 99;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%; transition: width 0.1s;
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .content { padding: 2rem 1rem 4rem; }
+    .nav-links { display: none; }
+    .stat { padding: 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">JS<span>.dev</span></div>
+  <ul class="nav-links">
+    <li><a href="#fundamentos">Fundamentos</a></li>
+    <li><a href="#dom">DOM</a></li>
+    <li><a href="#eventos">Eventos</a></li>
+    <li><a href="#async">Async</a></li>
+    <li><a href="#es6">ES6+</a></li>
+    <li><a href="#apis">APIs</a></li>
+    <li><a href="#avancado">Avançado</a></li>
+  </ul>
+</nav>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-tag">// Guia Completo • 2024</div>
+  <h1>Tudo sobre<br><em>JavaScript</em><br>Frontend</h1>
+  <p>Do zero ao avançado. Variáveis, DOM, Eventos, Async/Await, ES6+, APIs do Browser e muito mais — com exemplos reais e código explicado.</p>
+  <div class="hero-btns">
+    <a href="#fundamentos" class="btn-primary">Começar →</a>
+    <a href="#es6" class="btn-secondary">Ver ES6+</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-num">12</div><div class="stat-label">Módulos</div></div>
+  <div class="stat"><div class="stat-num">80+</div><div class="stat-label">Exemplos</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Prático</div></div>
+  <div class="stat"><div class="stat-num">PT-BR</div><div class="stat-label">Idioma</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Fundamentos</div>
+    <a class="sidebar-link active" href="#variaveis"><span class="dot"></span>Variáveis</a>
+    <a class="sidebar-link" href="#tipos"><span class="dot"></span>Tipos de Dados</a>
+    <a class="sidebar-link" href="#operadores"><span class="dot"></span>Operadores</a>
+    <a class="sidebar-link" href="#condicionais"><span class="dot"></span>Condicionais</a>
+    <a class="sidebar-link" href="#loops"><span class="dot"></span>Loops</a>
+    <a class="sidebar-link" href="#funcoes"><span class="dot"></span>Funções</a>
+    <a class="sidebar-link" href="#arrays"><span class="dot"></span>Arrays</a>
+    <a class="sidebar-link" href="#objetos"><span class="dot"></span>Objetos</a>
+
+    <div class="sidebar-title">DOM & Browser</div>
+    <a class="sidebar-link" href="#dom"><span class="dot"></span>DOM</a>
+    <a class="sidebar-link" href="#eventos"><span class="dot"></span>Eventos</a>
+    <a class="sidebar-link" href="#formularios"><span class="dot"></span>Formulários</a>
+    <a class="sidebar-link" href="#storage"><span class="dot"></span>Storage</a>
+
+    <div class="sidebar-title">JavaScript Moderno</div>
+    <a class="sidebar-link" href="#es6"><span class="dot"></span>ES6+</a>
+    <a class="sidebar-link" href="#destr"><span class="dot"></span>Destructuring</a>
+    <a class="sidebar-link" href="#spread"><span class="dot"></span>Spread & Rest</a>
+    <a class="sidebar-link" href="#modulos"><span class="dot"></span>Módulos</a>
+
+    <div class="sidebar-title">Assíncrono</div>
+    <a class="sidebar-link" href="#async"><span class="dot"></span>Promises</a>
+    <a class="sidebar-link" href="#asyncawait"><span class="dot"></span>Async/Await</a>
+    <a class="sidebar-link" href="#fetch"><span class="dot"></span>Fetch API</a>
+
+    <div class="sidebar-title">Avançado</div>
+    <a class="sidebar-link" href="#closure"><span class="dot"></span>Closures</a>
+    <a class="sidebar-link" href="#proto"><span class="dot"></span>Protótipos</a>
+    <a class="sidebar-link" href="#classes"><span class="dot"></span>Classes</a>
+    <a class="sidebar-link" href="#avancado"><span class="dot"></span>Performance</a>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- FUNDAMENTOS -->
+    <div id="fundamentos" class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(240,192,64,0.12)">🧱</div>
+        <div>
+          <div class="section-title">Fundamentos</div>
+          <div class="section-subtitle">A base de todo código JavaScript</div>
+        </div>
+      </div>
+
+      <!-- VARIÁVEIS -->
+      <div id="variaveis" class="topic">
+        <div class="topic-name">
+          Variáveis
+          <span class="topic-badge badge-basic">Básico</span>
+        </div>
+        <div class="topic-desc">
+          Variáveis armazenam dados na memória. JS tem três formas de declarar: <code style="font-family:monospace;color:var(--accent2)">var</code>, <code style="font-family:monospace;color:var(--accent2)">let</code> e <code style="font-family:monospace;color:var(--accent2)">const</code>. Prefira sempre <strong>const</strong> e use <strong>let</strong> quando precisar reatribuir.
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">variaveis.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// ✅ const — valor não muda (use por padrão)</span>
+<span class="kw">const</span> nome <span class="op">=</span> <span class="str">"Maria"</span>;
+<span class="kw">const</span> PI <span class="op">=</span> <span class="num">3.14159</span>;
+
+<span class="cmt">// ✅ let — valor pode ser reatribuído</span>
+<span class="kw">let</span> contador <span class="op">=</span> <span class="num">0</span>;
+contador <span class="op">=</span> contador <span class="op">+</span> <span class="num">1</span>; <span class="cmt">// ok!</span>
+
+<span class="cmt">// ❌ var — evite! tem escopo confuso</span>
+<span class="kw">var</span> antigo <span class="op">=</span> <span class="str">"não use"</span>;
+
+<span class="cmt">// Escopo de bloco (let/const ficam dentro do {})</span>
+<span class="kw">if</span> (<span class="kw">true</span>) {
+  <span class="kw">let</span> dentroDoBloco <span class="op">=</span> <span class="str">"só existe aqui"</span>;
+  <span class="kw">const</span> outra <span class="op">=</span> <span class="num">42</span>;
+}
+<span class="cmt">// console.log(dentroDoBloco) → ReferenceError!</span>
+
+<span class="fn">console</span>.<span class="fn">log</span>(nome);    <span class="cmt">// "Maria"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(contador); <span class="cmt">// 1</span></pre>
+        </div>
+        <div class="info-box">
+          <div class="box-icon" style="color:var(--accent2)">ℹ️ Regra de ouro</div>
+          Use <strong>const</strong> sempre que possível. Use <strong>let</strong> quando precisar mudar o valor. Esqueça o <strong>var</strong>.
+        </div>
+
+        <table class="compare-table">
+          <tr><th>Palavra</th><th>Reatribuir</th><th>Escopo</th><th>Hoisting</th></tr>
+          <tr><td><code>const</code></td><td>❌ Não</td><td>Bloco</td><td>Não inicializado</td></tr>
+          <tr><td><code>let</code></td><td>✅ Sim</td><td>Bloco</td><td>Não inicializado</td></tr>
+          <tr><td><code>var</code></td><td>✅ Sim</td><td>Função</td><td><code>undefined</code></td></tr>
+        </table>
+      </div>
+
+      <hr class="divider">
+
+      <!-- TIPOS DE DADOS -->
+      <div id="tipos" class="topic">
+        <div class="topic-name">Tipos de Dados <span class="topic-badge badge-basic">Básico</span></div>
+        <div class="topic-desc">JavaScript tem 7 tipos primitivos + o tipo <strong>object</strong>. Entender tipagem é essencial para evitar bugs.</div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">tipos.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Primitivos</span>
+<span class="kw">const</span> texto     <span class="op">=</span> <span class="str">"Olá mundo"</span>;        <span class="cmt">// string</span>
+<span class="kw">const</span> numero    <span class="op">=</span> <span class="num">42</span>;                  <span class="cmt">// number</span>
+<span class="kw">const</span> decimal   <span class="op">=</span> <span class="num">3.14</span>;               <span class="cmt">// number</span>
+<span class="kw">const</span> booleano  <span class="op">=</span> <span class="kw">true</span>;               <span class="cmt">// boolean</span>
+<span class="kw">const</span> vazio     <span class="op">=</span> <span class="kw">null</span>;               <span class="cmt">// null</span>
+<span class="kw">const</span> indefinido <span class="op">=</span> <span class="kw">undefined</span>;         <span class="cmt">// undefined</span>
+<span class="kw">const</span> simbolo   <span class="op">=</span> <span class="fn">Symbol</span>(<span class="str">"id"</span>);       <span class="cmt">// symbol</span>
+<span class="kw">const</span> bigint    <span class="op">=</span> <span class="num">9007199254740992n</span>; <span class="cmt">// bigint</span>
+
+<span class="cmt">// Verificando tipo</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> texto);    <span class="cmt">// "string"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> numero);   <span class="cmt">// "number"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> booleano); <span class="cmt">// "boolean"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="kw">typeof</span> vazio);    <span class="cmt">// "object" ← pegadinha!</span>
+
+<span class="cmt">// Conversão de tipos</span>
+<span class="fn">Number</span>(<span class="str">"42"</span>)      <span class="cmt">// → 42</span>
+<span class="fn">String</span>(<span class="num">42</span>)        <span class="cmt">// → "42"</span>
+<span class="fn">Boolean</span>(<span class="num">0</span>)       <span class="cmt">// → false</span>
+<span class="fn">Boolean</span>(<span class="str">"texto"</span>) <span class="cmt">// → true</span>
+
+<span class="cmt">// Valores falsy em JS</span>
+<span class="cmt">// false, 0, "", null, undefined, NaN → todos são false</span></pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- OPERADORES -->
+      <div id="operadores" class="topic">
+        <div class="topic-name">Operadores <span class="topic-badge badge-basic">Básico</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">operadores.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Aritméticos</span>
+<span class="num">10</span> <span class="op">+</span> <span class="num">3</span>   <span class="cmt">// 13</span>
+<span class="num">10</span> <span class="op">-</span> <span class="num">3</span>   <span class="cmt">// 7</span>
+<span class="num">10</span> <span class="op">*</span> <span class="num">3</span>   <span class="cmt">// 30</span>
+<span class="num">10</span> <span class="op">/</span> <span class="num">3</span>   <span class="cmt">// 3.333...</span>
+<span class="num">10</span> <span class="op">%</span> <span class="num">3</span>   <span class="cmt">// 1 (resto)</span>
+<span class="num">2</span> <span class="op">**</span> <span class="num">10</span>  <span class="cmt">// 1024 (potência)</span>
+
+<span class="cmt">// Comparação — use sempre === (estrito!)</span>
+<span class="num">5</span> <span class="op">===</span> <span class="num">5</span>   <span class="cmt">// true  ✅ verifica tipo + valor</span>
+<span class="num">5</span> <span class="op">==</span> <span class="str">"5"</span>  <span class="cmt">// true  ❌ converte tipo (evite!)</span>
+<span class="num">5</span> <span class="op">!==</span> <span class="num">6</span>   <span class="cmt">// true</span>
+<span class="num">5</span> <span class="op">></span> <span class="num">3</span>    <span class="cmt">// true</span>
+<span class="num">5</span> <span class="op">>=</span> <span class="num">5</span>   <span class="cmt">// true</span>
+
+<span class="cmt">// Lógicos</span>
+<span class="kw">true</span> <span class="op">&&</span> <span class="kw">true</span>   <span class="cmt">// true  (E)</span>
+<span class="kw">true</span> <span class="op">||</span> <span class="kw">false</span>  <span class="cmt">// true  (OU)</span>
+<span class="op">!</span><span class="kw">true</span>          <span class="cmt">// false (NÃO)</span>
+
+<span class="cmt">// Nullish coalescing — retorna direita se esquerda é null/undefined</span>
+<span class="kw">const</span> nome <span class="op">=</span> <span class="kw">null</span> <span class="op">??</span> <span class="str">"Visitante"</span>; <span class="cmt">// "Visitante"</span>
+
+<span class="cmt">// Optional chaining — evita erro em objetos nulos</span>
+<span class="kw">const</span> user <span class="op">=</span> <span class="kw">null</span>;
+<span class="fn">console</span>.<span class="fn">log</span>(user<span class="op">?.</span>nome); <span class="cmt">// undefined (sem erro!)</span>
+
+<span class="cmt">// Ternário</span>
+<span class="kw">const</span> msg <span class="op">=</span> <span class="num">18</span> <span class="op">>=</span> <span class="num">18</span> <span class="op">?</span> <span class="str">"maior"</span> <span class="op">:</span> <span class="str">"menor"</span>; <span class="cmt">// "maior"</span></pre>
+        </div>
+        <div class="warn-box">
+          <div class="box-icon" style="color:var(--orange)">⚠️ Atenção</div>
+          Sempre use <strong>===</strong> (triplo igual) para comparar. O <strong>==</strong> faz coerção de tipo e causa bugs difíceis de encontrar.
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- CONDICIONAIS -->
+      <div id="condicionais" class="topic">
+        <div class="topic-name">Condicionais <span class="topic-badge badge-basic">Básico</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">condicionais.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// if / else if / else</span>
+<span class="kw">const</span> nota <span class="op">=</span> <span class="num">75</span>;
+
+<span class="kw">if</span> (nota <span class="op">>=</span> <span class="num">90</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"A"</span>);
+} <span class="kw">else if</span> (nota <span class="op">>=</span> <span class="num">70</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"B"</span>); <span class="cmt">// ← este executa</span>
+} <span class="kw">else</span> {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"C"</span>);
+}
+
+<span class="cmt">// switch — bom para comparar um valor com múltiplas opções</span>
+<span class="kw">const</span> dia <span class="op">=</span> <span class="str">"segunda"</span>;
+
+<span class="kw">switch</span> (dia) {
+  <span class="kw">case</span> <span class="str">"segunda"</span>:
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Início da semana"</span>);
+    <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="str">"sexta"</span>:
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Quase fim!"</span>);
+    <span class="kw">break</span>;
+  <span class="kw">default</span>:
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Dia comum"</span>);
+}</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- LOOPS -->
+      <div id="loops" class="topic">
+        <div class="topic-name">Loops <span class="topic-badge badge-basic">Básico</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">loops.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// for — quando sabe quantas vezes</span>
+<span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> <span class="num">5</span>; i<span class="op">++</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(i); <span class="cmt">// 0, 1, 2, 3, 4</span>
+}
+
+<span class="cmt">// while — enquanto condição for verdadeira</span>
+<span class="kw">let</span> x <span class="op">=</span> <span class="num">0</span>;
+<span class="kw">while</span> (x <span class="op"><</span> <span class="num">3</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(x);
+  x<span class="op">++</span>;
+}
+
+<span class="cmt">// for...of — itera sobre valores (arrays, strings)</span>
+<span class="kw">const</span> frutas <span class="op">=</span> [<span class="str">"maçã"</span>, <span class="str">"banana"</span>, <span class="str">"uva"</span>];
+<span class="kw">for</span> (<span class="kw">const</span> fruta <span class="kw">of</span> frutas) {
+  <span class="fn">console</span>.<span class="fn">log</span>(fruta); <span class="cmt">// maçã, banana, uva</span>
+}
+
+<span class="cmt">// for...in — itera sobre chaves de objeto</span>
+<span class="kw">const</span> pessoa <span class="op">=</span> { nome: <span class="str">"João"</span>, idade: <span class="num">25</span> };
+<span class="kw">for</span> (<span class="kw">const</span> chave <span class="kw">in</span> pessoa) {
+  <span class="fn">console</span>.<span class="fn">log</span>(chave, pessoa[chave]);
+  <span class="cmt">// "nome" "João" / "idade" 25</span>
+}
+
+<span class="cmt">// break e continue</span>
+<span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> <span class="num">10</span>; i<span class="op">++</span>) {
+  <span class="kw">if</span> (i <span class="op">===</span> <span class="num">3</span>) <span class="kw">continue</span>; <span class="cmt">// pula 3</span>
+  <span class="kw">if</span> (i <span class="op">===</span> <span class="num">6</span>) <span class="kw">break</span>;    <span class="cmt">// para em 6</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(i); <span class="cmt">// 0,1,2,4,5</span>
+}</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- FUNÇÕES -->
+      <div id="funcoes" class="topic">
+        <div class="topic-name">Funções <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="topic-desc">Funções são blocos de código reutilizáveis. JS tem várias formas de definir funções — cada uma com suas particularidades.</div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">funcoes.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// 1. Function declaration — sofre hoisting</span>
+<span class="kw">function</span> <span class="fn">somar</span>(a, b) {
+  <span class="kw">return</span> a <span class="op">+</span> b;
+}
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">somar</span>(<span class="num">2</span>, <span class="num">3</span>)); <span class="cmt">// 5</span>
+
+<span class="cmt">// 2. Function expression — não sofre hoisting</span>
+<span class="kw">const</span> multiplicar <span class="op">=</span> <span class="kw">function</span>(a, b) {
+  <span class="kw">return</span> a <span class="op">*</span> b;
+};
+
+<span class="cmt">// 3. Arrow function (ES6) — forma moderna</span>
+<span class="kw">const</span> dividir <span class="op">=</span> (a, b) <span class="op">=></span> a <span class="op">/</span> b;
+
+<span class="cmt">// Arrow com corpo (múltiplas linhas)</span>
+<span class="kw">const</span> calcular <span class="op">=</span> (a, b) <span class="op">=></span> {
+  <span class="kw">const</span> resultado <span class="op">=</span> a <span class="op">+</span> b;
+  <span class="kw">return</span> resultado <span class="op">*</span> <span class="num">2</span>;
+};
+
+<span class="cmt">// Parâmetros padrão</span>
+<span class="kw">function</span> <span class="fn">saudar</span>(nome <span class="op">=</span> <span class="str">"Visitante"</span>) {
+  <span class="kw">return</span> <span class="str">`Olá, <span class="op">${</span>nome<span class="op">}</span>!`</span>;
+}
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">saudar</span>());       <span class="cmt">// "Olá, Visitante!"</span>
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="fn">saudar</span>(<span class="str">"Ana"</span>)); <span class="cmt">// "Olá, Ana!"</span>
+
+<span class="cmt">// Funções como argumento (callback)</span>
+<span class="kw">function</span> <span class="fn">executar</span>(fn) {
+  <span class="kw">return</span> <span class="fn">fn</span>();
+}
+<span class="fn">executar</span>(() <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"executando!"</span>));</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- ARRAYS -->
+      <div id="arrays" class="topic">
+        <div class="topic-name">Arrays <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="topic-desc">Arrays armazenam listas. Os métodos funcionais como <code style="font-family:monospace;color:var(--accent2)">map</code>, <code style="font-family:monospace;color:var(--accent2)">filter</code> e <code style="font-family:monospace;color:var(--accent2)">reduce</code> são os mais importantes.</div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">arrays.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="kw">const</span> nums <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+
+<span class="cmt">// ── Adicionar / Remover ──</span>
+nums.<span class="fn">push</span>(<span class="num">6</span>);      <span class="cmt">// adiciona no fim → [1,2,3,4,5,6]</span>
+nums.<span class="fn">pop</span>();       <span class="cmt">// remove do fim  → [1,2,3,4,5]</span>
+nums.<span class="fn">unshift</span>(<span class="num">0</span>); <span class="cmt">// adiciona no início</span>
+nums.<span class="fn">shift</span>();    <span class="cmt">// remove do início</span>
+
+<span class="cmt">// ── Métodos Funcionais (NÃO alteram o original) ──</span>
+
+<span class="cmt">// map — transforma cada elemento</span>
+<span class="kw">const</span> dobrados <span class="op">=</span> nums.<span class="fn">map</span>(n <span class="op">=></span> n <span class="op">*</span> <span class="num">2</span>);
+<span class="cmt">// [2, 4, 6, 8, 10]</span>
+
+<span class="cmt">// filter — filtra elementos</span>
+<span class="kw">const</span> pares <span class="op">=</span> nums.<span class="fn">filter</span>(n <span class="op">=></span> n <span class="op">%</span> <span class="num">2</span> <span class="op">===</span> <span class="num">0</span>);
+<span class="cmt">// [2, 4]</span>
+
+<span class="cmt">// reduce — acumula em um único valor</span>
+<span class="kw">const</span> soma <span class="op">=</span> nums.<span class="fn">reduce</span>((acc, n) <span class="op">=></span> acc <span class="op">+</span> n, <span class="num">0</span>);
+<span class="cmt">// 15</span>
+
+<span class="cmt">// find — primeiro que satisfaz condição</span>
+<span class="kw">const</span> achado <span class="op">=</span> nums.<span class="fn">find</span>(n <span class="op">=></span> n <span class="op">></span> <span class="num">3</span>); <span class="cmt">// 4</span>
+
+<span class="cmt">// some / every</span>
+nums.<span class="fn">some</span>(n <span class="op">=></span> n <span class="op">></span> <span class="num">4</span>);  <span class="cmt">// true  (algum > 4?)</span>
+nums.<span class="fn">every</span>(n <span class="op">></span> <span class="num">0</span>);    <span class="cmt">// true  (todos > 0?)</span>
+
+<span class="cmt">// includes</span>
+nums.<span class="fn">includes</span>(<span class="num">3</span>); <span class="cmt">// true</span>
+
+<span class="cmt">// flat / flatMap</span>
+[<span class="num">1</span>, [<span class="num">2</span>, [<span class="num">3</span>]]].<span class="fn">flat</span>();     <span class="cmt">// [1, 2, [3]]</span>
+[<span class="num">1</span>, [<span class="num">2</span>, [<span class="num">3</span>]]].<span class="fn">flat</span>(<span class="num">Infinity</span>); <span class="cmt">// [1, 2, 3]</span>
+
+<span class="cmt">// sort (atenção: muta o array!)</span>
+[<span class="num">3</span>,<span class="num">1</span>,<span class="num">4</span>].<span class="fn">sort</span>((a, b) <span class="op">=></span> a <span class="op">-</span> b); <span class="cmt">// [1, 3, 4] crescente</span>
+[<span class="num">3</span>,<span class="num">1</span>,<span class="num">4</span>].<span class="fn">sort</span>((a, b) <span class="op">=></span> b <span class="op">-</span> a); <span class="cmt">// [4, 3, 1] decrescente</span>
+
+<span class="cmt">// slice (não muta) vs splice (muta)</span>
+nums.<span class="fn">slice</span>(<span class="num">1</span>, <span class="num">3</span>);          <span class="cmt">// [2, 3] (índices 1 a 2)</span>
+nums.<span class="fn">splice</span>(<span class="num">1</span>, <span class="num">2</span>);         <span class="cmt">// remove 2 itens a partir do índice 1</span></pre>
+        </div>
+        <div class="tip-box">
+          <div class="box-icon" style="color:var(--green)">💡 Dica</div>
+          Prefira <strong>map, filter, reduce</strong> ao invés de loops tradicionais. O código fica mais legível e funcional.
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- OBJETOS -->
+      <div id="objetos" class="topic">
+        <div class="topic-name">Objetos <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">objetos.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Criação</span>
+<span class="kw">const</span> usuario <span class="op">=</span> {
+  nome: <span class="str">"Carlos"</span>,
+  idade: <span class="num">28</span>,
+  ativo: <span class="kw">true</span>,
+  <span class="fn">saudar</span>() {
+    <span class="kw">return</span> <span class="str">`Oi, sou <span class="op">${</span><span class="kw">this</span>.nome<span class="op">}</span>`</span>;
+  }
+};
+
+<span class="cmt">// Acesso</span>
+usuario.nome;         <span class="cmt">// "Carlos" (dot notation)</span>
+usuario[<span class="str">"idade"</span>];    <span class="cmt">// 28 (bracket notation)</span>
+
+<span class="cmt">// Adicionar / modificar / deletar</span>
+usuario.email <span class="op">=</span> <span class="str">"carlos@email.com"</span>;
+usuario.idade <span class="op">=</span> <span class="num">29</span>;
+<span class="kw">delete</span> usuario.ativo;
+
+<span class="cmt">// Métodos estáticos de Object</span>
+<span class="fn">Object</span>.<span class="fn">keys</span>(usuario);     <span class="cmt">// ["nome", "idade", "saudar", "email"]</span>
+<span class="fn">Object</span>.<span class="fn">values</span>(usuario);   <span class="cmt">// ["Carlos", 29, fn, "carlos@..."]</span>
+<span class="fn">Object</span>.<span class="fn">entries</span>(usuario);  <span class="cmt">// [["nome","Carlos"], ...]</span>
+
+<span class="cmt">// Clonar (shallow copy)</span>
+<span class="kw">const</span> copia <span class="op">=</span> { ...usuario };           <span class="cmt">// spread</span>
+<span class="kw">const</span> copia2 <span class="op">=</span> <span class="fn">Object</span>.<span class="fn">assign</span>({}, usuario);
+
+<span class="cmt">// Mesclar objetos</span>
+<span class="kw">const</span> extra <span class="op">=</span> { plano: <span class="str">"pro"</span>, pontos: <span class="num">100</span> };
+<span class="kw">const</span> completo <span class="op">=</span> { ...usuario, ...extra };
+
+<span class="cmt">// Shorthand properties</span>
+<span class="kw">const</span> nome <span class="op">=</span> <span class="str">"Ana"</span>;
+<span class="kw">const</span> idade <span class="op">=</span> <span class="num">22</span>;
+<span class="kw">const</span> obj <span class="op">=</span> { nome, idade }; <span class="cmt">// { nome: "Ana", idade: 22 }</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOM -->
+    <div id="dom" class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(64,224,240,0.12)">🌐</div>
+        <div>
+          <div class="section-title">DOM & Browser</div>
+          <div class="section-subtitle">Manipulando HTML com JavaScript</div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-name">Selecionando Elementos <span class="topic-badge badge-basic">Básico</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">dom-selecao.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// querySelector — retorna PRIMEIRO elemento (mais usado)</span>
+<span class="kw">const</span> titulo <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"h1"</span>);
+<span class="kw">const</span> btn <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"#meu-botao"</span>);
+<span class="kw">const</span> card <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">".card"</span>);
+<span class="kw">const</span> input <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"input[type='email']"</span>);
+
+<span class="cmt">// querySelectorAll — retorna NodeList de TODOS os elementos</span>
+<span class="kw">const</span> itens <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".item"</span>);
+itens.<span class="fn">forEach</span>(item <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(item));
+
+<span class="cmt">// Por ID (mais rápido)</span>
+<span class="kw">const</span> app <span class="op">=</span> <span class="fn">document</span>.<span class="fn">getElementById</span>(<span class="str">"app"</span>);
+
+<span class="cmt">// Navegação no DOM</span>
+elemento.<span class="prp">parentElement</span>;         <span class="cmt">// pai</span>
+elemento.<span class="prp">children</span>;              <span class="cmt">// filhos (HTMLCollection)</span>
+elemento.<span class="prp">firstElementChild</span>;     <span class="cmt">// primeiro filho</span>
+elemento.<span class="prp">lastElementChild</span>;      <span class="cmt">// último filho</span>
+elemento.<span class="prp">nextElementSibling</span>;    <span class="cmt">// próximo irmão</span>
+elemento.<span class="prp">previousElementSibling</span>;<span class="cmt">// irmão anterior</span></pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="topic">
+        <div class="topic-name">Manipulando Elementos <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">dom-manipulacao.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="kw">const</span> el <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"#app"</span>);
+
+<span class="cmt">// ── Conteúdo ──</span>
+el.<span class="prp">textContent</span> <span class="op">=</span> <span class="str">"Texto puro"</span>;  <span class="cmt">// só texto (seguro)</span>
+el.<span class="prp">innerHTML</span> <span class="op">=</span> <span class="str">"&lt;b&gt;HTML&lt;/b&gt;"</span>;   <span class="cmt">// interpreta HTML (cuidado com XSS!)</span>
+
+<span class="cmt">// ── Atributos ──</span>
+el.<span class="fn">setAttribute</span>(<span class="str">"data-id"</span>, <span class="str">"42"</span>);
+el.<span class="fn">getAttribute</span>(<span class="str">"data-id"</span>);       <span class="cmt">// "42"</span>
+el.<span class="fn">removeAttribute</span>(<span class="str">"data-id"</span>);
+el.<span class="fn">hasAttribute</span>(<span class="str">"disabled"</span>);    <span class="cmt">// true/false</span>
+
+<span class="cmt">// ── Classes ──</span>
+el.<span class="prp">classList</span>.<span class="fn">add</span>(<span class="str">"ativo"</span>);
+el.<span class="prp">classList</span>.<span class="fn">remove</span>(<span class="str">"ativo"</span>);
+el.<span class="prp">classList</span>.<span class="fn">toggle</span>(<span class="str">"aberto"</span>); <span class="cmt">// adiciona ou remove</span>
+el.<span class="prp">classList</span>.<span class="fn">contains</span>(<span class="str">"ativo"</span>); <span class="cmt">// true/false</span>
+
+<span class="cmt">// ── Estilo ──</span>
+el.<span class="prp">style</span>.color <span class="op">=</span> <span class="str">"red"</span>;
+el.<span class="prp">style</span>.fontSize <span class="op">=</span> <span class="str">"18px"</span>;
+el.<span class="prp">style</span>.display <span class="op">=</span> <span class="str">"none"</span>;
+
+<span class="cmt">// ── Criando elementos ──</span>
+<span class="kw">const</span> novoEl <span class="op">=</span> <span class="fn">document</span>.<span class="fn">createElement</span>(<span class="str">"div"</span>);
+novoEl.<span class="prp">textContent</span> <span class="op">=</span> <span class="str">"Elemento novo!"</span>;
+novoEl.<span class="prp">className</span> <span class="op">=</span> <span class="str">"card"</span>;
+el.<span class="fn">appendChild</span>(novoEl);           <span class="cmt">// adiciona ao fim</span>
+el.<span class="fn">prepend</span>(novoEl);               <span class="cmt">// adiciona ao início</span>
+el.<span class="fn">insertAdjacentHTML</span>(<span class="str">"beforeend"</span>, <span class="str">"&lt;p&gt;oi&lt;/p&gt;"</span>);
+
+<span class="cmt">// ── Removendo ──</span>
+novoEl.<span class="fn">remove</span>();
+el.<span class="fn">removeChild</span>(novoEl);</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- EVENTOS -->
+      <div id="eventos" class="topic">
+        <div class="topic-name">Eventos <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">eventos.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="kw">const</span> btn <span class="op">=</span> <span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"#btn"</span>);
+
+<span class="cmt">// addEventListener — forma recomendada</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, (event) <span class="op">=></span> {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Clicou!"</span>, event);
+});
+
+<span class="cmt">// Removendo listener</span>
+<span class="kw">const</span> handler <span class="op">=</span> () <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"click"</span>);
+btn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, handler);
+btn.<span class="fn">removeEventListener</span>(<span class="str">"click"</span>, handler);
+
+<span class="cmt">// Objeto event</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, (e) <span class="op">=></span> {
+  e.<span class="fn">preventDefault</span>();   <span class="cmt">// cancela comportamento padrão</span>
+  e.<span class="fn">stopPropagation</span>(); <span class="cmt">// para propagação</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(e.<span class="prp">target</span>);        <span class="cmt">// elemento clicado</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(e.<span class="prp">currentTarget</span>); <span class="cmt">// elemento com listener</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(e.<span class="prp">clientX</span>, e.<span class="prp">clientY</span>); <span class="cmt">// posição do mouse</span>
+});
+
+<span class="cmt">// Eventos de teclado</span>
+<span class="fn">document</span>.<span class="fn">addEventListener</span>(<span class="str">"keydown"</span>, (e) <span class="op">=></span> {
+  <span class="fn">console</span>.<span class="fn">log</span>(e.<span class="prp">key</span>, e.<span class="prp">code</span>);
+  <span class="kw">if</span> (e.<span class="prp">key</span> <span class="op">===</span> <span class="str">"Enter"</span>) <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Enter!"</span>);
+  <span class="kw">if</span> (e.<span class="prp">ctrlKey</span> <span class="op">&&</span> e.<span class="prp">key</span> <span class="op">===</span> <span class="str">"s"</span>) <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Ctrl+S"</span>);
+});
+
+<span class="cmt">// Delegação de eventos (event delegation) — muito útil!</span>
+<span class="fn">document</span>.<span class="fn">querySelector</span>(<span class="str">"#lista"</span>).<span class="fn">addEventListener</span>(<span class="str">"click"</span>, (e) <span class="op">=></span> {
+  <span class="kw">if</span> (e.<span class="prp">target</span>.<span class="fn">matches</span>(<span class="str">".item"</span>)) {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Item clicado:"</span>, e.<span class="prp">target</span>.<span class="prp">textContent</span>);
+  }
+});
+
+<span class="cmt">// Principais eventos</span>
+<span class="cmt">// click, dblclick, mouseenter, mouseleave, mousemove</span>
+<span class="cmt">// keydown, keyup, keypress</span>
+<span class="cmt">// submit, change, input, focus, blur</span>
+<span class="cmt">// scroll, resize, load, DOMContentLoaded</span>
+<span class="cmt">// touchstart, touchend, touchmove</span></pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- STORAGE -->
+      <div id="storage" class="topic">
+        <div class="topic-name">Storage <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">storage.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// localStorage — persiste mesmo fechando o browser</span>
+<span class="fn">localStorage</span>.<span class="fn">setItem</span>(<span class="str">"nome"</span>, <span class="str">"Maria"</span>);
+<span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">"nome"</span>);       <span class="cmt">// "Maria"</span>
+<span class="fn">localStorage</span>.<span class="fn">removeItem</span>(<span class="str">"nome"</span>);
+<span class="fn">localStorage</span>.<span class="fn">clear</span>();
+
+<span class="cmt">// Salvando objetos (precisa serializar)</span>
+<span class="kw">const</span> config <span class="op">=</span> { tema: <span class="str">"dark"</span>, idioma: <span class="str">"pt"</span> };
+<span class="fn">localStorage</span>.<span class="fn">setItem</span>(<span class="str">"config"</span>, <span class="fn">JSON</span>.<span class="fn">stringify</span>(config));
+
+<span class="kw">const</span> salvo <span class="op">=</span> <span class="fn">JSON</span>.<span class="fn">parse</span>(<span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">"config"</span>));
+<span class="fn">console</span>.<span class="fn">log</span>(salvo.tema); <span class="cmt">// "dark"</span>
+
+<span class="cmt">// sessionStorage — apaga ao fechar a aba</span>
+<span class="fn">sessionStorage</span>.<span class="fn">setItem</span>(<span class="str">"token"</span>, <span class="str">"abc123"</span>);
+
+<span class="cmt">// Cookies — mais antigo, suporta expiração</span>
+<span class="fn">document</span>.<span class="prp">cookie</span> <span class="op">=</span> <span class="str">"usuario=Carlos; expires=Fri, 31 Dec 2025 23:59:59 GMT"</span>;</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ES6+ -->
+    <div id="es6" class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(64,240,144,0.12)">⚡</div>
+        <div>
+          <div class="section-title">JavaScript Moderno (ES6+)</div>
+          <div class="section-subtitle">Sintaxe moderna e poderosa</div>
+        </div>
+      </div>
+
+      <!-- DESTRUCTURING -->
+      <div id="destr" class="topic">
+        <div class="topic-name">Destructuring <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">destructuring.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Array destructuring</span>
+<span class="kw">const</span> [a, b, c] <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+<span class="fn">console</span>.<span class="fn">log</span>(a, b, c); <span class="cmt">// 1 2 3</span>
+
+<span class="cmt">// Pular elementos</span>
+<span class="kw">const</span> [primeiro, , terceiro] <span class="op">=</span> [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>];
+
+<span class="cmt">// Com valor padrão</span>
+<span class="kw">const</span> [x <span class="op">=</span> <span class="num">0</span>, y <span class="op">=</span> <span class="num">0</span>] <span class="op">=</span> [<span class="num">5</span>]; <span class="cmt">// x=5, y=0</span>
+
+<span class="cmt">// Swap de variáveis!</span>
+<span class="kw">let</span> p <span class="op">=</span> <span class="num">1</span>, q <span class="op">=</span> <span class="num">2</span>;
+[p, q] <span class="op">=</span> [q, p]; <span class="cmt">// p=2, q=1 ✨</span>
+
+<span class="cmt">// Object destructuring</span>
+<span class="kw">const</span> usuario <span class="op">=</span> { nome: <span class="str">"Ana"</span>, idade: <span class="num">25</span>, cidade: <span class="str">"SP"</span> };
+<span class="kw">const</span> { nome, idade } <span class="op">=</span> usuario;
+
+<span class="cmt">// Renomear</span>
+<span class="kw">const</span> { nome: nomeDoUsuario } <span class="op">=</span> usuario;
+
+<span class="cmt">// Valor padrão</span>
+<span class="kw">const</span> { pais <span class="op">=</span> <span class="str">"Brasil"</span> } <span class="op">=</span> usuario; <span class="cmt">// "Brasil"</span>
+
+<span class="cmt">// Em parâmetros de função</span>
+<span class="kw">function</span> <span class="fn">mostrar</span>({ nome, idade }) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`<span class="op">${</span>nome<span class="op">}</span> tem <span class="op">${</span>idade<span class="op">}</span> anos`</span>);
+}
+<span class="fn">mostrar</span>(usuario);
+
+<span class="cmt">// Destructuring aninhado</span>
+<span class="kw">const</span> { endereco: { rua, numero } } <span class="op">=</span> {
+  endereco: { rua: <span class="str">"Av. Brasil"</span>, numero: <span class="num">100</span> }
+};</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- SPREAD & REST -->
+      <div id="spread" class="topic">
+        <div class="topic-name">Spread & Rest <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">spread-rest.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// ── SPREAD (...) — expande iterável ──</span>
+
+<span class="cmt">// Copiar array</span>
+<span class="kw">const</span> original <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+<span class="kw">const</span> copia <span class="op">=</span> [...original];
+
+<span class="cmt">// Juntar arrays</span>
+<span class="kw">const</span> junto <span class="op">=</span> [...original, <span class="num">4</span>, <span class="num">5</span>, ...[<span class="num">6</span>, <span class="num">7</span>]];
+
+<span class="cmt">// Spread em objetos</span>
+<span class="kw">const</span> base <span class="op">=</span> { a: <span class="num">1</span>, b: <span class="num">2</span> };
+<span class="kw">const</span> extendido <span class="op">=</span> { ...base, c: <span class="num">3</span>, b: <span class="num">99</span> }; <span class="cmt">// b sobrescreve</span>
+<span class="cmt">// { a: 1, b: 99, c: 3 }</span>
+
+<span class="cmt">// Spread em chamada de função</span>
+<span class="kw">const</span> nums <span class="op">=</span> [<span class="num">5</span>, <span class="num">3</span>, <span class="num">8</span>, <span class="num">1</span>];
+<span class="fn">Math</span>.<span class="fn">max</span>(...nums); <span class="cmt">// 8</span>
+
+<span class="cmt">// ── REST (...) — coleta argumentos restantes ──</span>
+
+<span class="cmt">// Em parâmetros de função</span>
+<span class="kw">function</span> <span class="fn">soma</span>(...numeros) {
+  <span class="kw">return</span> numeros.<span class="fn">reduce</span>((a, b) <span class="op">=></span> a <span class="op">+</span> b, <span class="num">0</span>);
+}
+<span class="fn">soma</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>); <span class="cmt">// 10</span>
+
+<span class="cmt">// Com destructuring</span>
+<span class="kw">const</span> [primeiro, ...resto] <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>];
+<span class="fn">console</span>.<span class="fn">log</span>(primeiro); <span class="cmt">// 1</span>
+<span class="fn">console</span>.<span class="fn">log</span>(resto);    <span class="cmt">// [2, 3, 4]</span></pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- TEMPLATE LITERALS -->
+      <div class="topic">
+        <div class="topic-name">Template Literals & Tagged Templates <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">template-literals.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="kw">const</span> nome <span class="op">=</span> <span class="str">"Lucas"</span>;
+<span class="kw">const</span> idade <span class="op">=</span> <span class="num">30</span>;
+
+<span class="cmt">// Template literal com backtick (`)</span>
+<span class="kw">const</span> msg <span class="op">=</span> <span class="str">`Olá, <span class="op">${</span>nome<span class="op">}</span>! Você tem <span class="op">${</span>idade<span class="op">}</span> anos.`</span>;
+
+<span class="cmt">// Expressões dentro de ${}</span>
+<span class="kw">const</span> preco <span class="op">=</span> <span class="str">`Total: R$ <span class="op">${</span>(<span class="num">29.9</span> <span class="op">*</span> <span class="num">3</span>).<span class="fn">toFixed</span>(<span class="num">2</span>)<span class="op">}</span>`</span>;
+
+<span class="cmt">// Multiline — sem precisar de \n</span>
+<span class="kw">const</span> html <span class="op">=</span> <span class="str">`
+  &lt;div class="card"&gt;
+    &lt;h2&gt;<span class="op">${</span>nome<span class="op">}</span>&lt;/h2&gt;
+    &lt;p&gt;Idade: <span class="op">${</span>idade<span class="op">}</span>&lt;/p&gt;
+  &lt;/div&gt;
+`</span>;
+
+<span class="cmt">// Tagged template (avançado)</span>
+<span class="kw">function</span> <span class="fn">tag</span>(strings, ...values) {
+  <span class="kw">return</span> strings.<span class="fn">map</span>((str, i) <span class="op">=></span> str <span class="op">+</span> (values[i] <span class="op">||</span> <span class="str">""</span>)).<span class="fn">join</span>(<span class="str">""</span>);
+}
+<span class="kw">const</span> resultado <span class="op">=</span> tag<span class="str">`Olá <span class="op">${</span>nome<span class="op">}</span>, você tem <span class="op">${</span>idade<span class="op">}</span> anos`</span>;</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASYNC -->
+    <div id="async" class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(240,64,160,0.12)">🔄</div>
+        <div>
+          <div class="section-title">JavaScript Assíncrono</div>
+          <div class="section-subtitle">Promises, Async/Await e Fetch</div>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-name">Promises <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="topic-desc">Uma Promise representa um valor que estará disponível no futuro. Pode estar <em>pending</em>, <em>fulfilled</em> ou <em>rejected</em>.</div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">promises.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Criando uma Promise</span>
+<span class="kw">const</span> promessa <span class="op">=</span> <span class="kw">new</span> <span class="cls">Promise</span>((resolve, reject) <span class="op">=></span> {
+  <span class="kw">const</span> sucesso <span class="op">=</span> <span class="kw">true</span>;
+  <span class="kw">if</span> (sucesso) {
+    <span class="fn">resolve</span>(<span class="str">"Deu certo!"</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">reject</span>(<span class="kw">new</span> <span class="cls">Error</span>(<span class="str">"Deu errado!"</span>));
+  }
+});
+
+<span class="cmt">// Consumindo com .then / .catch / .finally</span>
+promessa
+  .<span class="fn">then</span>(resultado <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(resultado))
+  .<span class="fn">catch</span>(err <span class="op">=></span> <span class="fn">console</span>.<span class="fn">error</span>(err))
+  .<span class="fn">finally</span>(() <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Sempre executa"</span>));
+
+<span class="cmt">// Encadeando promises</span>
+<span class="fn">buscarUsuario</span>(<span class="num">1</span>)
+  .<span class="fn">then</span>(user <span class="op">=></span> <span class="fn">buscarPosts</span>(user.<span class="prp">id</span>))
+  .<span class="fn">then</span>(posts <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(posts))
+  .<span class="fn">catch</span>(err <span class="op">=></span> <span class="fn">console</span>.<span class="fn">error</span>(err));
+
+<span class="cmt">// Promise.all — aguarda todas (falha se uma falhar)</span>
+<span class="kw">const</span> [u, p] <span class="op">=</span> <span class="kw">await</span> <span class="cls">Promise</span>.<span class="fn">all</span>([
+  <span class="fn">fetch</span>(<span class="str">"/api/user"</span>),
+  <span class="fn">fetch</span>(<span class="str">"/api/posts"</span>)
+]);
+
+<span class="cmt">// Promise.allSettled — aguarda todas, sem falhar</span>
+<span class="kw">const</span> results <span class="op">=</span> <span class="kw">await</span> <span class="cls">Promise</span>.<span class="fn">allSettled</span>([...]);
+
+<span class="cmt">// Promise.race — retorna a primeira que resolver</span>
+<span class="kw">const</span> primeiro <span class="op">=</span> <span class="kw">await</span> <span class="cls">Promise</span>.<span class="fn">race</span>([...]);
+
+<span class="cmt">// Promise.any — retorna a primeira que SUCEDER</span>
+<span class="kw">const</span> qualquer <span class="op">=</span> <span class="kw">await</span> <span class="cls">Promise</span>.<span class="fn">any</span>([...]);</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="asyncawait" class="topic">
+        <div class="topic-name">Async / Await <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="topic-desc">Async/Await é açúcar sintático sobre Promises que torna o código assíncrono parecido com síncrono. <strong>Muito mais legível!</strong></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">async-await.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Função async sempre retorna uma Promise</span>
+<span class="kw">async function</span> <span class="fn">buscarDados</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> resposta <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"https://api.exemplo.com/dados"</span>);
+    
+    <span class="kw">if</span> (<span class="op">!</span>resposta.<span class="prp">ok</span>) {
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">`HTTP Error: <span class="op">${</span>resposta.<span class="prp">status</span><span class="op">}</span>`</span>);
+    }
+    
+    <span class="kw">const</span> dados <span class="op">=</span> <span class="kw">await</span> resposta.<span class="fn">json</span>();
+    <span class="fn">console</span>.<span class="fn">log</span>(dados);
+    <span class="kw">return</span> dados;
+    
+  } <span class="kw">catch</span> (erro) {
+    <span class="fn">console</span>.<span class="fn">error</span>(<span class="str">"Erro:"</span>, erro);
+    <span class="kw">throw</span> erro; <span class="cmt">// propaga o erro</span>
+  } <span class="kw">finally</span> {
+    <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Requisição finalizada"</span>);
+  }
+}
+
+<span class="cmt">// Arrow function async</span>
+<span class="kw">const</span> obterUsuario <span class="op">=</span> <span class="kw">async</span> (id) <span class="op">=></span> {
+  <span class="kw">const</span> res <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/<span class="op">${</span>id<span class="op">}</span>`</span>);
+  <span class="kw">return</span> res.<span class="fn">json</span>();
+};
+
+<span class="cmt">// Paralelo com async/await</span>
+<span class="kw">async function</span> <span class="fn">paralelo</span>() {
+  <span class="cmt">// ❌ Sequencial (lento)</span>
+  <span class="kw">const</span> a <span class="op">=</span> <span class="kw">await</span> <span class="fn">buscar</span>(<span class="num">1</span>);
+  <span class="kw">const</span> b <span class="op">=</span> <span class="kw">await</span> <span class="fn">buscar</span>(<span class="num">2</span>);
+  
+  <span class="cmt">// ✅ Paralelo (rápido)</span>
+  <span class="kw">const</span> [ra, rb] <span class="op">=</span> <span class="kw">await</span> <span class="cls">Promise</span>.<span class="fn">all</span>([<span class="fn">buscar</span>(<span class="num">1</span>), <span class="fn">buscar</span>(<span class="num">2</span>)]);
+}</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="fetch" class="topic">
+        <div class="topic-name">Fetch API <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">fetch-api.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// GET</span>
+<span class="kw">async function</span> <span class="fn">getUsers</span>() {
+  <span class="kw">const</span> res <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"https://jsonplaceholder.typicode.com/users"</span>);
+  <span class="kw">const</span> users <span class="op">=</span> <span class="kw">await</span> res.<span class="fn">json</span>();
+  <span class="kw">return</span> users;
+}
+
+<span class="cmt">// POST</span>
+<span class="kw">async function</span> <span class="fn">criarPost</span>(dados) {
+  <span class="kw">const</span> res <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/posts"</span>, {
+    method: <span class="str">"POST"</span>,
+    headers: {
+      <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+      <span class="str">"Authorization"</span>: <span class="str">`Bearer <span class="op">${</span>token<span class="op">}</span>`</span>
+    },
+    body: <span class="fn">JSON</span>.<span class="fn">stringify</span>(dados)
+  });
+  <span class="kw">return</span> res.<span class="fn">json</span>();
+}
+
+<span class="cmt">// PUT / PATCH / DELETE</span>
+<span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/posts/<span class="op">${</span>id<span class="op">}</span>`</span>, { method: <span class="str">"PUT"</span>, body: ... });
+<span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/posts/<span class="op">${</span>id<span class="op">}</span>`</span>, { method: <span class="str">"PATCH"</span>, body: ... });
+<span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/posts/<span class="op">${</span>id<span class="op">}</span>`</span>, { method: <span class="str">"DELETE"</span> });
+
+<span class="cmt">// Verificar resposta</span>
+<span class="kw">const</span> res <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(url);
+res.<span class="prp">ok</span>;         <span class="cmt">// true se status 200-299</span>
+res.<span class="prp">status</span>;     <span class="cmt">// 200, 404, 500...</span>
+res.<span class="prp">statusText</span>; <span class="cmt">// "OK", "Not Found"...</span>
+<span class="kw">await</span> res.<span class="fn">json</span>();  <span class="cmt">// parseia JSON</span>
+<span class="kw">await</span> res.<span class="fn">text</span>();  <span class="cmt">// texto puro</span>
+<span class="kw">await</span> res.<span class="fn">blob</span>();  <span class="cmt">// arquivo/imagem</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVANÇADO -->
+    <div id="avancado" class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(240,128,64,0.12)">🚀</div>
+        <div>
+          <div class="section-title">Avançado</div>
+          <div class="section-subtitle">Closures, Classes, Protótipos e Performance</div>
+        </div>
+      </div>
+
+      <div id="closure" class="topic">
+        <div class="topic-name">Closures <span class="topic-badge badge-adv">Avançado</span></div>
+        <div class="topic-desc">Uma closure é uma função que "lembra" do ambiente onde foi criada, mesmo após esse ambiente ter encerrado.</div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">closures.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// Closure básica</span>
+<span class="kw">function</span> <span class="fn">criarContador</span>() {
+  <span class="kw">let</span> count <span class="op">=</span> <span class="num">0</span>; <span class="cmt">// privado!</span>
+  
+  <span class="kw">return</span> {
+    <span class="fn">incrementar</span>() { count<span class="op">++</span>; },
+    <span class="fn">decrementar</span>() { count<span class="op">--</span>; },
+    <span class="fn">valor</span>()       { <span class="kw">return</span> count; }
+  };
+}
+
+<span class="kw">const</span> contador <span class="op">=</span> <span class="fn">criarContador</span>();
+contador.<span class="fn">incrementar</span>();
+contador.<span class="fn">incrementar</span>();
+<span class="fn">console</span>.<span class="fn">log</span>(contador.<span class="fn">valor</span>()); <span class="cmt">// 2</span>
+
+<span class="cmt">// Closure para memoização (cache)</span>
+<span class="kw">function</span> <span class="fn">memoize</span>(fn) {
+  <span class="kw">const</span> cache <span class="op">=</span> {};
+  <span class="kw">return</span> <span class="kw">function</span>(...args) {
+    <span class="kw">const</span> key <span class="op">=</span> <span class="fn">JSON</span>.<span class="fn">stringify</span>(args);
+    <span class="kw">if</span> (cache[key]) <span class="kw">return</span> cache[key];
+    cache[key] <span class="op">=</span> <span class="fn">fn</span>(...args);
+    <span class="kw">return</span> cache[key];
+  };
+}
+
+<span class="kw">const</span> fib <span class="op">=</span> <span class="fn">memoize</span>(n <span class="op">=></span> n <span class="op"><=</span> <span class="num">1</span> <span class="op">?</span> n <span class="op">:</span> <span class="fn">fib</span>(n<span class="op">-</span><span class="num">1</span>) <span class="op">+</span> <span class="fn">fib</span>(n<span class="op">-</span><span class="num">2</span>));</pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div id="classes" class="topic">
+        <div class="topic-name">Classes <span class="topic-badge badge-adv">Avançado</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">classes.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="kw">class</span> <span class="cls">Animal</span> {
+  <span class="cmt">// Campo privado (ES2022)</span>
+  #nome;
+  
+  <span class="kw">constructor</span>(nome, som) {
+    <span class="kw">this</span>.#nome <span class="op">=</span> nome;
+    <span class="kw">this</span>.som <span class="op">=</span> som;
+  }
+  
+  <span class="cmt">// Getter</span>
+  <span class="kw">get</span> <span class="fn">nome</span>() { <span class="kw">return</span> <span class="kw">this</span>.#nome; }
+  
+  <span class="cmt">// Setter</span>
+  <span class="kw">set</span> <span class="fn">nome</span>(valor) {
+    <span class="kw">if</span> (<span class="kw">typeof</span> valor <span class="op">!==</span> <span class="str">"string"</span>) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Inválido"</span>);
+    <span class="kw">this</span>.#nome <span class="op">=</span> valor;
+  }
+  
+  <span class="cmt">// Método</span>
+  <span class="fn">falar</span>() {
+    <span class="kw">return</span> <span class="str">`<span class="op">${</span><span class="kw">this</span>.#nome<span class="op">}</span> faz <span class="op">${</span><span class="kw">this</span>.som<span class="op">}</span>`</span>;
+  }
+  
+  <span class="cmt">// Método estático</span>
+  <span class="kw">static</span> <span class="fn">criar</span>(nome) {
+    <span class="kw">return new</span> <span class="cls">Animal</span>(nome, <span class="str">"..."</span>);
+  }
+}
+
+<span class="cmt">// Herança</span>
+<span class="kw">class</span> <span class="cls">Cachorro</span> <span class="kw">extends</span> <span class="cls">Animal</span> {
+  <span class="kw">constructor</span>(nome, raca) {
+    <span class="kw">super</span>(nome, <span class="str">"Au au"</span>);
+    <span class="kw">this</span>.raca <span class="op">=</span> raca;
+  }
+  
+  <span class="cmt">// Override</span>
+  <span class="fn">falar</span>() {
+    <span class="kw">return</span> <span class="kw">super</span>.<span class="fn">falar</span>() <span class="op">+</span> <span class="str">" (muito)"</span>;
+  }
+}
+
+<span class="kw">const</span> dog <span class="op">=</span> <span class="kw">new</span> <span class="cls">Cachorro</span>(<span class="str">"Rex"</span>, <span class="str">"Labrador"</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(dog.<span class="fn">falar</span>()); <span class="cmt">// "Rex faz Au au (muito)"</span>
+dog <span class="kw">instanceof</span> <span class="cls">Animal</span>;  <span class="cmt">// true</span></pre>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="topic">
+        <div class="topic-name">Performance & Boas Práticas <span class="topic-badge badge-adv">Avançado</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">performance.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// ── Debounce — adia execução (input, resize) ──</span>
+<span class="kw">function</span> <span class="fn">debounce</span>(fn, delay) {
+  <span class="kw">let</span> timer;
+  <span class="kw">return</span> (...args) <span class="op">=></span> {
+    <span class="fn">clearTimeout</span>(timer);
+    timer <span class="op">=</span> <span class="fn">setTimeout</span>(() <span class="op">=></span> <span class="fn">fn</span>(...args), delay);
+  };
+}
+input.<span class="fn">addEventListener</span>(<span class="str">"input"</span>, <span class="fn">debounce</span>(buscar, <span class="num">300</span>));
+
+<span class="cmt">// ── Throttle — limita frequência ──</span>
+<span class="kw">function</span> <span class="fn">throttle</span>(fn, limit) {
+  <span class="kw">let</span> inThrottle;
+  <span class="kw">return</span> (...args) <span class="op">=></span> {
+    <span class="kw">if</span> (<span class="op">!</span>inThrottle) {
+      <span class="fn">fn</span>(...args);
+      inThrottle <span class="op">=</span> <span class="kw">true</span>;
+      <span class="fn">setTimeout</span>(() <span class="op">=></span> inThrottle <span class="op">=</span> <span class="kw">false</span>, limit);
+    }
+  };
+}
+
+<span class="cmt">// ── requestAnimationFrame — animações suaves ──</span>
+<span class="kw">function</span> <span class="fn">animar</span>() {
+  <span class="cmt">// lógica de animação aqui</span>
+  <span class="fn">requestAnimationFrame</span>(animar);
+}
+<span class="fn">requestAnimationFrame</span>(animar);
+
+<span class="cmt">// ── Intersection Observer — lazy loading ──</span>
+<span class="kw">const</span> observer <span class="op">=</span> <span class="kw">new</span> <span class="cls">IntersectionObserver</span>((entries) <span class="op">=></span> {
+  entries.<span class="fn">forEach</span>(entry <span class="op">=></span> {
+    <span class="kw">if</span> (entry.<span class="prp">isIntersecting</span>) {
+      entry.<span class="prp">target</span>.<span class="prp">classList</span>.<span class="fn">add</span>(<span class="str">"visible"</span>);
+    }
+  });
+});
+<span class="fn">document</span>.<span class="fn">querySelectorAll</span>(<span class="str">".lazy"</span>).<span class="fn">forEach</span>(el <span class="op">=></span> observer.<span class="fn">observe</span>(el));
+
+<span class="cmt">// ── Web Workers — código em thread separada ──</span>
+<span class="kw">const</span> worker <span class="op">=</span> <span class="kw">new</span> <span class="cls">Worker</span>(<span class="str">"worker.js"</span>);
+worker.<span class="fn">postMessage</span>({ dados: [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>] });
+worker.<span class="fn">onmessage</span> <span class="op">=</span> (e) <span class="op">=></span> <span class="fn">console</span>.<span class="fn">log</span>(e.<span class="prp">data</span>);</pre>
+        </div>
+      </div>
+
+      <div id="modulos" class="topic">
+        <div class="topic-name">Módulos ES6 <span class="topic-badge badge-inter">Intermediário</span></div>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-label">modulos.js</span>
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+          </div>
+          <pre><span class="cmt">// ── utils.js — exportando ──</span>
+
+<span class="cmt">// Named exports</span>
+<span class="kw">export const</span> PI <span class="op">=</span> <span class="num">3.14159</span>;
+<span class="kw">export function</span> <span class="fn">somar</span>(a, b) { <span class="kw">return</span> a <span class="op">+</span> b; }
+<span class="kw">export class</span> <span class="cls">Calculadora</span> { ... }
+
+<span class="cmt">// Default export (só um por arquivo)</span>
+<span class="kw">export default function</span> <span class="fn">principal</span>() { ... }
+
+<span class="cmt">// ── main.js — importando ──</span>
+
+<span class="cmt">// Named imports</span>
+<span class="kw">import</span> { PI, somar } <span class="kw">from</span> <span class="str">"./utils.js"</span>;
+
+<span class="cmt">// Renomear</span>
+<span class="kw">import</span> { somar <span class="kw">as</span> add } <span class="kw">from</span> <span class="str">"./utils.js"</span>;
+
+<span class="cmt">// Default import</span>
+<span class="kw">import</span> principal <span class="kw">from</span> <span class="str">"./utils.js"</span>;
+
+<span class="cmt">// Tudo</span>
+<span class="kw">import</span> <span class="op">*</span> <span class="kw">as</span> Utils <span class="kw">from</span> <span class="str">"./utils.js"</span>;
+Utils.somar(<span class="num">1</span>, <span class="num">2</span>);
+
+<span class="cmt">// Dynamic import (lazy loading)</span>
+<span class="kw">const</span> { somar } <span class="op">=</span> <span class="kw">await</span> <span class="kw">import</span>(<span class="str">"./utils.js"</span>);</pre>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<a href="#" class="back-top" title="Voltar ao topo">↑</a>
+
+<script>
+// PROGRESS BAR
+window.addEventListener("scroll", () => {
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (window.scrollY / total) * 100;
+  document.getElementById("progress").style.width = progress + "%";
+});
+
+// COPY CODE
+function copyCode(btn) {
+  const pre = btn.closest(".code-block").querySelector("pre");
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = "copiado!";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = "copiar";
+      btn.classList.remove("copied");
+    }, 2000);
+  });
+}
+
+// ACTIVE SIDEBAR LINK
+const sections = document.querySelectorAll(".topic");
+const links = document.querySelectorAll(".sidebar-link");
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      links.forEach(l => {
+        l.classList.remove("active");
+        if (l.getAttribute("href") === "#" + id) {
+          l.classList.add("active");
+        }
+      });
+    }
+  });
+}, { rootMargin: "-30% 0px -60% 0px" });
+
+sections.forEach(s => { if (s.id) observer.observe(s); });
+</script>
+</body>
+</html>
